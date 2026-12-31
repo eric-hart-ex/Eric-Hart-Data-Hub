@@ -1,5 +1,13 @@
 # Eric Hart Data Hub V1.0
 
+## 后台登录
+
+**[打开本机登录页](http://127.0.0.1:8764/)** · 仅在运行本项目服务的电脑上有效，尚未部署公网网站。
+
+如果链接无法打开，下载并解压 [项目 ZIP](https://github.com/eric-hart-ex/Eric-Hart-Data-Hub/archive/refs/heads/main.zip)，双击解压后的 `index.html` 即可登录。GitHub 文件页只显示源码。
+
+也可以在安装了 Node.js 的电脑上，在项目目录执行 `node server.cjs`，保持终端开启，再点击上方链接。
+
 直接用 Chrome 打开 index.html。无需构建，演示模式只使用内存。正式登录使用 eric-hart-data-hub 的 Supabase Auth 邮箱和应用密码。刷新页面需重新登录。
 
 ## 连接与验证
