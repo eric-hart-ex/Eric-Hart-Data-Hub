@@ -17,7 +17,7 @@
 <label>邮箱<input id="mail" type="email" autocomplete="username" required></label><label>密码<input id="pwd" type="password" autocomplete="current-password" required></label>
 <button class="primary">登录 →</button><button type="button" id="demo">体验演示数据</button><small>演示仅在本页有效，刷新后重置。</small><output class="bad" id="err"></output></form></section>
 <div id="desk" hidden><div class="row"><h1>项目总览</h1><button class="push" id="sync">↻ 刷新</button><button id="dump">↓ 导出 JSON</button><button id="add" class="primary">＋ 新建项目</button></div>
-<div id="stats"></div><section><b>状态分布</b><div id="bar"></div><div id="legend"></div>
+<div id="stats"></div><section id="life" hidden style="margin-bottom:18px"><div class="row"><h2>车房手账</h2><button id="readLife" class="push">读取车辆账本</button></div><p>Life Lab · 车辆累计实付，不含房贷。未填金额单独标记。</p><div id="lifeInfo" style="white-space:pre-line" role="status"></div><label id="firstLife" hidden>首次导入 · 选择网页版 JSON 备份（只上传车辆和提醒，含备注）<input type="file" id="backup" accept=".json"></label></section><section><b>状态分布</b><div id="bar"></div><div id="legend"></div>
 <div class="row"><h2>我的项目</h2><small id="count"></small></div>
 <nav><input type="search" id="q" placeholder="搜索名称、描述或网址" aria-label="搜索项目"><select id="cat" aria-label="分类"></select><select id="filter" aria-label="状态"></select><button id="reset">重置</button></nav>
 <div id="list"></div></section><footer id="note" role="status"></footer></div></main>
@@ -48,8 +48,9 @@ async function request(path,method='GET',data,auth=session){
  return obj
 }
 async function db(suffix,method,data){
- if(Date.now()/1000>session.expires_at-60)session=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token},null);
- return request('/rest/v1/projects'+suffix,method,data)
+ await ensureSession();return request('/rest/v1/projects'+suffix,method,data)}
+async function ensureSession(){if(Date.now()/1000>session.expires_at-60)session=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token},null);
+
 }
 async function load(){
  const result=[];
@@ -68,7 +69,7 @@ async function run(fn,target='note'){
  catch(e){$(target).textContent=e.name==='TimeoutError'||e.message==='Failed to fetch'?'网络异常，请检查连接并刷新确认结果':e.message}
  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
 }
-function enter(){
+function enter(){ $('life').hidden=!session;
  $('login').reset();$('gate').hidden=true;$('desk').hidden=$('exit').hidden=false;
  $('who').textContent=session?session.user.email:'演示模式 · 刷新后重置';
  $('sync').hidden=!session;reset();render()
@@ -134,4 +135,47 @@ $('dump').onclick=()=>{
  const a=document.createElement('a');a.download=(session?'projects':'demo')+'-'+Date.now()+'.json';
  a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
+function lifePayload(s){
+ const {vehicles,tasks,records,lead}=s;
+ if(s.version!==1||!vehicles?.car||!vehicles.bike||!Array.isArray(tasks)||!Array.isArray(records)||!Number.isInteger(lead)||lead<1||lead>180)throw Error('请选择完整的车房手账 v1 备份');
+ const ids=new Set(),pick=(o,fields)=>Object.fromEntries(fields.split(' ').filter(k=>Object.hasOwn(o,k)).map(k=>[k,o[k]]));
+ for(const x of [...tasks,...records]){
+ if(!/^[a-zA-Z0-9_-]{1,80}$/.test(x.id)||ids.has(x.id)||!['car','bike'].includes(x.v)||!['保养','保险','年检','维修','其他'].includes(x.group)||!x.title?.trim()||x.title.length>60||typeof x.note!=='string'||x.note.length>500||typeof x.date!=='string'||!(x.km===null||Number.isInteger(x.km)))throw Error('记录不兼容或编号重复，请检查标题、分类和里程');
+ ids.add(x.id)
+ }
+ for(const x of records)if(x.cost!==null&&(!Number.isFinite(x.cost)||x.cost<0||Math.round(x.cost*100)/100!==x.cost))throw Error('费用须非负且最多两位小数');
+ const common='id v group title note km date';
+ return {lead,vehicles:Object.fromEntries(['bike','car'].map(v=>[v,pick(vehicles[v],'km asOf leadKm')])),tasks:tasks.map(x=>pick(x,common+' step months closed review grid')),records:records.map(x=>pick(x,common+' cost taskId'))}
+}
+function lifeSummary(s){
+ return ['bike','car'].map(v=>{
+ const rows=s.records.filter(x=>x.v===v);
+ return (v==='bike'?'摩托车':'汽车')+' · '+(s.vehicles[v].km??'—')+' km · '+rows.length+' 条 · ¥'+(rows.reduce((a,r)=>a+Math.round((r.cost??0)*100),0)/100).toFixed(2)+' · 未填金额 '+rows.filter(x=>x.cost==null).length+' 条'
+ }).join('\n')+'\n提醒 '+s.tasks.length+' 项（含停用）'
+}
+async function lifeRpc(name,body){
+ await ensureSession();
+ return request('/rest/v1/rpc/life_'+name,'POST',body)
+}
+async function readLife(){
+ $('firstLife').hidden=true;
+ const x=await lifeRpc('read',{});
+ if(x.revision===0){
+ $('lifeInfo').textContent='云端还没有车辆账本。请先核对原机记录，首次导入仅允许空账本。';
+ $('firstLife').hidden=false;return
+ }
+ const year=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}).slice(0,4);
+ const yearly=x.records.filter(r=>r.date.startsWith(year)).reduce((n,r)=>n+Math.round((r.cost??0)*100),0);
+ $('lifeInfo').textContent=lifeSummary(x)+'\n'+year+' 年按事件日统计 ¥'+(yearly/100).toFixed(2)+' · 版本 '+x.revision+' · 保存于 '+new Date(x.saved).toLocaleString()
+}
+$('readLife').onclick=()=>run(readLife,'lifeInfo');
+$('backup').onchange=e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ run(async()=>{
+ if(file.size>4194304)throw Error('备份超过 4 MB');
+ const payload=lifePayload(JSON.parse(await file.text()));
+ if(!confirm('首次创建云端车辆账本。请核实是否包含初始示例或重复项。\n'+lifeSummary(payload)+'\n继续上传车辆、费用及提醒备注？'))return;
+ await lifeRpc('save',{expected:0,payload});await readLife()
+ },'lifeInfo')
+}
 </script></html>
