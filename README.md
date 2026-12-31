@@ -1,8 +1,12 @@
 # Eric Hart Data Hub V1.0
 
-## 后台登录
+## [打开 Data Hub · 后台登录](https://eric-hart-ex.github.io/Eric-Hart-Data-Hub/)
 
-**[打开本机登录页](http://127.0.0.1:8764/)** · 仅在运行本项目服务的电脑上有效，尚未部署公网网站。
+使用应用账户登录。演示模式不会写入云端。
+
+### 本地运行
+
+**[打开本机登录页](http://127.0.0.1:8764/)** · 仅在运行本项目服务的电脑上有效。
 
 如果链接无法打开，下载并解压 [项目 ZIP](https://github.com/eric-hart-ex/Eric-Hart-Data-Hub/archive/refs/heads/main.zip)，双击解压后的 `index.html` 即可登录。GitHub 文件页只显示源码。
 
