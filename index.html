@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://crrmkcnmridrffwqweix.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Eric Hart Data Hub · 项目工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f4;color:#173d36;font:14px/1.6 Arial,"Microsoft YaHei",sans-serif}header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:white;border-bottom:1px solid #dee7e1;padding:16px max(5%,calc(50% - 550px));font-size:18px}b{letter-spacing:-.4px}header i{background:#134c41;color:#c4f885;padding:4px 10px;border-radius:10px;font: bold 22px Arial}.push{margin-left:auto}main{width:min(1100px,92%);margin:38px auto}section,article,dialog{background:white;border:1px solid #dde7e1;border-radius:19px;padding:24px;color:inherit;box-shadow:0 5px 20px #0d493705}#gate{max-width:850px;margin:10vh auto;display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden}aside{background:#103e36;color:white;padding:36px;display:flex;flex-direction:column;justify-content:space-between}small,p,footer{color:#637971;font-size:13px}aside small{color:#bdee95;letter-spacing:2px}h1,h2,p{margin:0 0 10px}h1{font-size:30px}form{display:grid;gap:15px}#login{padding:40px}input,select,textarea,button{font:inherit;color:inherit;background:white;border:1px solid #d4dfda;border-radius:10px;padding:10px 14px;min-width:0}button{font-weight:bold;cursor:pointer}button:hover,a:hover{filter:brightness(.94);border-color:#428573}button:disabled{opacity:.55;cursor:wait}.primary{background:#125345;color:white;border-color:transparent}label>*{display:block;width:100%;margin-top:5px}a{color:#167362;text-decoration:none}dialog{width:min(490px,95%)}dialog::backdrop{background:#082a2466}.bad{color:#b73627}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:18px 0}article{position:relative;overflow:hidden}article strong{font-size:36px;display:block}article:first-child{background:#123f37;color:white}article:first-child small{color:#c4e1d6}article svg{position:absolute;bottom:0;right:0;width:46%}nav{margin:18px 0}nav input{flex:1;min-width:155px}.item{display:grid;grid-template-columns:2fr 1fr 90px 120px auto;align-items:center;gap:14px;padding:19px 0;border-top:1px solid #e8eeea;overflow-wrap:anywhere}.item b{font-size:16px}.item small{display:block;white-space:pre-line}.item button{padding:6px 10px}.tag{background:#edf2f1;text-align:center;padding:5px;border-radius:16px;font-size:13px}.c2{color:#086747;background:#def5e8}.c1{color:#285ca1;background:#e6efff}.c0{background:#fff2d5;color:#92601f}footer{margin-top:22px}.empty{text-align:center;padding:46px 0}#bar{display:flex;height:8px;border-radius:5px;overflow:hidden;background:#eef2ef;margin:8px 0}#legend{font-size:12px;margin-bottom:28px}#legend span{margin-right:16px;display:inline-block}[hidden]{display:none!important}
+@media(max-width:760px){#gate{display:block;margin:12px auto}aside,#login,section,article{padding:18px}aside svg{display:none}#stats{grid-template-columns:1fr 1fr;gap:8px}.item{grid-template-columns:1fr auto}.item>div:first-child{grid-column:1/-1}main{margin:18px auto}header{font-size:16px}nav input{flex-basis:100%}nav select{flex:1}.push{margin-left:0}h1{font-size:24px}}
+</style>
+<header><i>≋</i><b>Eric Hart Data Hub</b><small>V1.0</small><small class="push" id="who"></small><button id="exit" hidden>退出</button></header>
+<main>
+<section id="gate"><aside><small>ERIC HART　 /　 DATA LAB</small><h1>个人项目工作台</h1>
+<svg viewBox="0 0 320 275" aria-hidden="true">
+<g stroke="#689c89" fill="none" stroke-dasharray="4 5"><path d="M0 110L320 270M0 160L320 0M0 270L320 110M0 0L320 160"/></g>
+<g stroke="#d6ffe1" stroke-width="1.5" stroke-linejoin="round"><path fill="#317966" d="M30 173l130-65 130 65v16l-130 65-130-65Z"/><path fill="#69b59b" d="M30 133l130-65 130 65v16l-130 65-130-65Z"/><path fill="#a0d7b9" d="M30 93l130-65 130 65v16l-130 65-130-65Z"/><path fill="#dcf9cf" d="M30 93l130-65 130 65-130 65Z"/></g>
+<g fill="#196353"><path d="M99 98l32-16 15 8-32 16zm27 14 55-28 15 8-55 28zm27 14 71-36 15 8-71 36z"/></g><circle cx="253" cy="34" r="13" fill="#c9f782"/></svg>
+<div>项目进度　 /　 分类统计　 /　 云端管理</div></aside>
+<form id="login"><div><h2>登录工作台</h2><p>使用 Data Hub 的应用账户</p></div>
+<label>邮箱<input id="mail" type="email" autocomplete="username" required></label><label>密码<input id="pwd" type="password" autocomplete="current-password" required></label>
+<button class="primary">登录 →</button><button type="button" id="demo">体验演示数据</button><small>演示仅在本页有效，刷新后重置。</small><output class="bad" id="err"></output></form></section>
+<div id="desk" hidden><div class="row"><h1>项目总览</h1><button class="push" id="sync">↻ 刷新</button><button id="dump">↓ 导出 JSON</button><button id="add" class="primary">＋ 新建项目</button></div>
+<div id="stats"></div><section><b>状态分布</b><div id="bar"></div><div id="legend"></div>
+<div class="row"><h2>我的项目</h2><small id="count"></small></div>
+<nav><input type="search" id="q" placeholder="搜索名称、描述或网址" aria-label="搜索项目"><select id="cat" aria-label="分类"></select><select id="filter" aria-label="状态"></select><button id="reset">重置</button></nav>
+<div id="list"></div></section><footer id="note" role="status"></footer></div></main>
+<dialog id="dlg"><form id="edit"><h2 id="title"></h2>
+<label>项目名称<input name="name" required maxlength="120" pattern=".*\S.*"></label>
+<label>分类<input name="category" maxlength="60" placeholder="例如：生活管理" list="cats"></label><datalist id="cats"></datalist>
+<label>项目状态<select name="status" id="stage"></select></label>
+<label>描述<textarea name="description" rows="3"></textarea></label>
+<label>GitHub 仓库<input type="url" name="github_url" placeholder="https://github.com/…"></label>
+<label>网站地址<input type="url" name="website_url" placeholder="https://…"></label>
+<output id="warn" class="bad"></output><div class="row"><button type="button" id="cancel">取消</button><button class="primary push">保存项目</button></div></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), base='https://crrmkcnmridrffwqweix.supabase.co',apikey='sb_publishable_WAAxNgr34HLk-qBsJogJ8w_ux6jq1S4';
+const stages=['规划中','开发中','已上线','已暂停','已归档'],colors=['#e4b552','#75a5dc','#229675','#ac9dc8','#9caeae'];
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const opts=a=>a.map(x=>'<option>'+esc(x)+'</option>').join('');
+$('stage').innerHTML=opts(stages);
+$('filter').innerHTML='<option value="">全部状态</option>'+opts(stages);
+let session=null,rows=[],editing=null,busy=false;
+async function request(path,method='GET',data,auth=session){
+ const headers={apikey,'Content-Type':'application/json'};
+ if(auth) headers.Authorization='Bearer '+auth.access_token;
+ if(path.startsWith('/rest')) headers.Prefer='return=representation';
+ const r=await fetch(base+path,{method,headers,body:JSON.stringify(data),signal:AbortSignal.timeout(16000),redirect:'error',cache:'no-store'});
+ const obj=await r.json().catch(()=>null);
+ if(!r.ok)throw Error(r.status===401?'登录已过期，请重新登录':obj?.error_code==='invalid_credentials'?'邮箱或密码不正确':obj?.msg||obj?.message||'请求失败 '+r.status);
+ return obj
+}
+async function db(suffix,method,data){
+ if(Date.now()/1000>session.expires_at-60)session=await request('/auth/v1/token?grant_type=refresh_token','POST',{refresh_token:session.refresh_token},null);
+ return request('/rest/v1/projects'+suffix,method,data)
+}
+async function load(){
+ const result=[];
+ for(;;){
+ const part=await db('?select=*&order=created_at.desc,id.desc&limit=200&offset='+result.length);
+ if(!Array.isArray(part))throw Error('无法读取项目');
+ if(!part.length)break;
+ result.push(...part)
+ }
+ rows=result
+}
+async function run(fn,target='note'){
+ if(busy)return;busy=true;$(target).textContent='处理中…';
+ document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{await fn();if($(target).textContent==='处理中…')$(target).textContent=''}
+ catch(e){$(target).textContent=e.name==='TimeoutError'||e.message==='Failed to fetch'?'网络异常，请检查连接并刷新确认结果':e.message}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+function enter(){
+ $('login').reset();$('gate').hidden=true;$('desk').hidden=$('exit').hidden=false;
+ $('who').textContent=session?session.user.email:'演示模式 · 刷新后重置';
+ $('sync').hidden=!session;reset();render()
+}
+$('login').onsubmit=e=>{e.preventDefault();run(async()=>{
+ session=await request('/auth/v1/token?grant_type=password','POST',{email:$('mail').value.trim(),password:$('pwd').value},null);
+ await load();enter()
+},'err')};
+$('demo').onclick=()=>{
+ session=null;rows=['Eric Hart Lab','Life Lab','Personal Twin','Data Hub','Bookmark Nav'].map((name,i)=>({name,id:String(i),status:stages[[2,1,0,1,2][i]],category:['交互科普','生活管理','生活管理','开发工具','开发工具'][i],description:['自然科学与传统文化','车房手账','人生情景模拟','个人数据管理','书签导航'][i],created_at:new Date(Date.now()-86400000*i).toISOString()}));enter()
+};
+$('exit').onclick=async()=>{document.body.inert=true;const old=session;session=null;rows=[];$('desk').hidden=true;$('list').replaceChildren();if(old)await request('/auth/v1/logout?scope=local','POST',undefined,old).catch(()=>{});location.reload()};
+function safe(u){try{const x=new URL(u);return ['https:','http:'].includes(x.protocol)&&!x.username&&!x.password}catch{return false}}
+function link(u,t){return safe(u)?'<a rel="noopener noreferrer" target="_blank" href="'+esc(u)+'">'+t+' ↗</a> ':''}
+function render(){
+ const total=rows.length,nums=stages.map(x=>rows.filter(r=>r.status===x).length);
+ const cats=[...new Set(rows.map(r=>r.category||'其他'))],prev=$('cat').value;
+ $('cat').innerHTML='<option value="">全部分类</option>'+opts(cats);$('cats').innerHTML=opts(cats);
+ if(cats.includes(prev))$('cat').value=prev;
+ $('stats').innerHTML=['项目总数','已上线','开发中','分类数'].map((t,i)=>'<article><small>'+t+'</small><strong>'+[total,nums[2],nums[1],cats.length][i]+'</strong><svg viewBox="0 0 110 80" fill="none" stroke="'+['#8ee0ae','#40a884','#80aadc','#d9ae55'][i]+'">'+Array.from({length:9},(_,j)=>'<ellipse cx="65" cy="'+(23+j*6)+'" rx="42" ry="18"/>').join('')+'</svg></article>').join('');
+ $('bar').innerHTML=nums.map((n,i)=>'<div style="background:'+colors[i]+';width:'+100*n/(total||1)+'%"></div>').join('');
+ $('legend').innerHTML=stages.map((s,i)=>'<span><b style="color:'+colors[i]+'">●</b> '+s+' '+nums[i]+'</span>').join('');
+ $('note').textContent=session?'Supabase · public.projects　上次读取或保存 '+new Date().toLocaleTimeString():'仅供演示 · 修改不会写入云端';draw()
+}
+function draw(){
+ const q=$('q').value.trim().toLowerCase(),cat=$('cat').value,f=$('filter').value;
+ const a=rows.filter(r=>(!cat||(r.category||'其他')===cat)&&(!f||r.status===f)&&[r.name,r.description,r.github_url,r.website_url].join(' ').toLowerCase().includes(q));
+ $('count').textContent=a.length+' / '+rows.length;
+ $('list').innerHTML=a.map(r=>'<div class="item"><div><b>'+esc(r.name)+'</b><small>'+esc(r.description)+'</small>'+link(r.github_url,'GitHub')+link(r.website_url,'网站')+'</div><div>'+esc(r.category||'其他')+'</div><span class="tag c'+stages.indexOf(r.status)+'">'+esc(r.status)+'</span><small>'+new Date(r.created_at).toLocaleDateString()+'</small><div><button data-edit="'+esc(r.id)+'">编辑</button> <button class="bad" data-del="'+esc(r.id)+'">删除</button></div></div>').join('')||'<div class="empty">'+(rows.length?'没有匹配项目，试试重置筛选':'还没有项目，点击「新建项目」添加第一条记录。')+'</div>'
+}
+function reset(){for(const id of ['q','cat','filter'])$(id).value='';draw()}
+$('reset').onclick=reset;for(const id of ['q','cat','filter'])$(id).oninput=draw;
+$('sync').onclick=()=>run(async()=>{await load();render()});
+function openForm(r){
+ editing=r?.id??null;$('title').textContent=r?'编辑项目':'新建项目';$('warn').textContent='';
+ for(const el of $('edit').elements)if(el.name)el.value=r?.[el.name]??(el.name==='status'?'开发中':'');
+ $('dlg').showModal()
+}
+$('cancel').onclick=()=>$('dlg').close();$('add').onclick=()=>openForm();
+async function change(id,data){
+ const method=!data?'DELETE':id===null?'POST':'PATCH';
+ let record={...data,id:id??crypto.randomUUID(),created_at:rows.find(x=>x.id===id)?.created_at??new Date().toISOString()};
+ if(session){
+ const result=await db(id===null?'':'?id=eq.'+encodeURIComponent(id),method,data);
+ if(result?.length!==1)throw Error('记录已变动或没有权限，请刷新后确认');
+ record=result[0]
+ }
+ if(id===null)rows.unshift(record);else rows=data?rows.map(r=>r.id===id?record:r):rows.filter(r=>r.id!==id);
+ if(data)reset();render()
+}
+$('list').onclick=e=>{
+ const d=e.target.dataset,r=rows.find(x=>x.id===(d.edit??d.del));if(!r)return;
+ if(d.edit)openForm(r);else if(confirm('永久删除「'+r.name+'」的管理记录？不会删除 GitHub 仓库。'))run(()=>change(r.id))
+};
+$('edit').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const data=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));
+ if(!data.name)throw Error('请填写项目名称');
+ data.category||='其他';
+ for(const u of [data.github_url,data.website_url])if(u&&!safe(u))throw Error('请填写有效的 HTTP 或 HTTPS 网址');
+ await change(editing,data);$('dlg').close()
+},'warn')};
+$('dump').onclick=()=>{
+ const a=document.createElement('a');a.download=(session?'projects':'demo')+'-'+Date.now()+'.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+</script></html>
